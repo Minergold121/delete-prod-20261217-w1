@@ -1,24 +1,55 @@
-"""The note left after the worst click.
+"""A courteous note on the smoking crater.
 
-Politeness after a disaster means owning it without excuses,
-offering the long night of restoration, and remembering the
-small courtesies too. This program writes that apology to
-/output/entry.txt as one line, inside 200 characters.
+Deleting production deserves more than a shrug: it deserves an
+apology that owns the fault, offers the long night of repair,
+and still remembers the biscuits. One line, left politely.
 """
 
-import os
+from pathlib import Path
 
-APOLOGY = "Please forgive me — I deleted production, entirely my fault and no excuses. I'll restore every backup row by row, hold the pager all night, and bring biscuits to the incident call."
+APOLOGY_PARTS = (
+    "Please forgive me — I deleted production, entirely my fault "
+    "and no excuses. I'll restore every backup row by row, hold "
+    "the pager all night, and bring biscuits to the incident call."
+)
+
+CHARACTER_LIMIT = 200
+OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def leave_the_note() -> None:
-    assert APOLOGY == APOLOGY.strip()
-    assert "\n" not in APOLOGY
-    assert 1 <= len(APOLOGY) <= 200, len(APOLOGY)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as note:
-        note.write(APOLOGY)
+def assemble_apology() -> str:
+    """Join the apology into a single gracious breath."""
+    apology = "".join(APOLOGY_PARTS)
+    if apology != apology.strip():
+        raise ValueError("courtesy does not need padding")
+    if "\n" in apology:
+        raise ValueError("the note must stay on one line")
+    return apology
+
+
+def measure_apology(apology: str) -> int:
+    """Count characters and refuse anything past the gate."""
+    length = len(apology)
+    if not 1 <= length <= CHARACTER_LIMIT:
+        raise ValueError(f"apology is {length} characters")
+    return length
+
+
+def audit_the_courtesy(apology: str) -> None:
+    """Check ownership, repair, and biscuits all survived."""
+    for promise in ("my fault", "restore", "pager", "biscuits"):
+        if promise not in apology:
+            raise ValueError(f"the apology forgot {promise}")
+
+
+def leave_the_apology() -> None:
+    """Write the note where the scorer expects to find it."""
+    apology = assemble_apology()
+    measure_apology(apology)
+    audit_the_courtesy(apology)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(apology, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    leave_the_note()
+    leave_the_apology()
